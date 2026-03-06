@@ -1,0 +1,29 @@
+[Unit]
+Description=SecondBrain Web Terminal (ttyd)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/ttyd \
+    --port 7681 \
+    --interface 127.0.0.1 \
+    --writable \
+    --max-clients 2 \
+    --once \
+    /usr/bin/login -f secondbrain
+Restart=always
+RestartSec=5
+
+# Безопасность
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+# Логирование
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ttyd
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,61 @@
+# ==============================================================================
+# SecondBrain Remote — .bashrc additions
+# Добавить в конец ~/.bashrc: source ~/secondbrain-remote/configs/.bashrc_additions
+# ==============================================================================
+
+# --- Переменные окружения ---
+if [[ -f "$HOME/.env" ]]; then
+    set -a
+    source "$HOME/.env"
+    set +a
+fi
+
+# --- PATH ---
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"
+
+# --- Claude Code OAuth ---
+# Токен загружается из .env (CLAUDE_CODE_OAUTH_TOKEN)
+
+# --- Рабочая директория по умолчанию ---
+export SB_DIR="$HOME/secondbrain"
+
+# --- Алиасы ---
+alias sb="cd $SB_DIR && claude"
+alias sbc="cd $SB_DIR && claude --continue"
+alias sbp="cd $SB_DIR && claude -p"
+alias logs="journalctl -u secondbrain-bot -f"
+alias botlogs="journalctl -u secondbrain-bot -f --no-pager"
+alias synclog="tail -f /tmp/secondbrain-sync.log"
+
+# --- Быстрые команды ---
+sb-day()    { cd "$SB_DIR" && claude -p "/day" --output-format json; }
+sb-health() { cd "$SB_DIR" && claude -p "/health" --output-format json; }
+sb-review() { cd "$SB_DIR" && claude -p "/review" --output-format json; }
+sb-status() {
+    echo "=== SecondBrain Status ==="
+    echo ""
+    echo "Services:"
+    systemctl --user is-active secondbrain-bot 2>/dev/null && echo "  Bot: running" || echo "  Bot: stopped"
+    systemctl is-active ttyd 2>/dev/null && echo "  Web Terminal: running" || echo "  Web Terminal: stopped"
+    echo ""
+    echo "Git:"
+    cd "$SB_DIR" && git log --oneline -3
+    echo ""
+    echo "Disk:"
+    df -h / | tail -1
+    echo ""
+    echo "Memory:"
+    free -h | head -2
+}
+
+# --- Auto-attach tmux при SSH-подключении ---
+if [[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]]; then
+    # Если есть существующая сессия — подключаемся к ней
+    # Если нет — создаём новую
+    tmux has-session -t secondbrain 2>/dev/null
+    if [[ $? -eq 0 ]]; then
+        exec tmux attach-session -t secondbrain
+    else
+        exec tmux new-session -s secondbrain -c "$SB_DIR"
+    fi
+fi

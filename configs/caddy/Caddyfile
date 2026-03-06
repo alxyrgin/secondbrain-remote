@@ -1,0 +1,32 @@
+# ==============================================================================
+# SecondBrain Remote — Caddy Reverse Proxy
+# Файл: /etc/caddy/Caddyfile
+# ==============================================================================
+
+# Web Terminal (ttyd)
+# Замени terminal.yourdomain.com на свой домен
+# Или используй IP: :443 (с self-signed сертификатом)
+terminal.yourdomain.com {
+    # HTTP Basic Auth
+    basicauth {
+        # Пароль генерируется: caddy hash-password
+        # Замени {HASHED_PASSWORD} на хеш из: caddy hash-password --plaintext "TTYD_PASSWORD"
+        admin {HASHED_PASSWORD}
+    }
+
+    reverse_proxy localhost:7681
+
+    # Логи
+    log {
+        output file /var/log/caddy/terminal.log
+        format json
+    }
+
+    # Заголовки безопасности
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+    }
+}

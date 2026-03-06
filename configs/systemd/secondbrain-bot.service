@@ -1,0 +1,28 @@
+[Unit]
+Description=SecondBrain Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=secondbrain
+Group=secondbrain
+WorkingDirectory=/home/secondbrain/secondbrain-bot
+EnvironmentFile=/home/secondbrain/.env
+ExecStart=/home/secondbrain/secondbrain-bot/.venv/bin/python bot.py
+Restart=always
+RestartSec=10
+
+# Безопасность
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/home/secondbrain
+PrivateTmp=yes
+
+# Логирование
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=secondbrain-bot
+
+[Install]
+WantedBy=multi-user.target

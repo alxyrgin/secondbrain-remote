@@ -1,0 +1,13 @@
+[Unit]
+Description=SecondBrain Git Sync
+
+[Service]
+Type=oneshot
+User=secondbrain
+Group=secondbrain
+ExecStart=/home/secondbrain/scripts/sync.sh
+EnvironmentFile=/home/secondbrain/.env
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=secondbrain-sync
